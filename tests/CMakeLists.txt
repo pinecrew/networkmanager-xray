@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 citrux
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Unit tests: no network, no xray, no root.
-foreach(t split)
+foreach(t split geodata)
     add_executable(test-${t} unit/test-${t}.c)
     target_link_libraries(test-${t} PRIVATE xray-common)
     add_test(NAME unit-${t} COMMAND test-${t})
