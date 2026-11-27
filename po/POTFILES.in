@@ -1,0 +1,8 @@
+# Files with translatable strings (gettext domain NetworkManager-xray).
+# The Plasma plugin has its own domain; see plasma/Messages.sh.
+editor/nm-xray-editor-plugin.c
+service/nm-xray-service.c
+service/xray-policy.c
+shared/xray-import.c
+shared/xray-split.c
+shared/xray-uri.c
