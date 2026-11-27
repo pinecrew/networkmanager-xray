@@ -35,6 +35,7 @@ add_compile_definitions(
     "$<$<COMPILE_LANGUAGE:C>:NM_XRAY_VERSION=\"${PROJECT_VERSION}\">")
 
 add_subdirectory(shared)
+add_subdirectory(service)
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

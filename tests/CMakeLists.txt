@@ -6,6 +6,9 @@ foreach(t split geodata)
     target_link_libraries(test-${t} PRIVATE xray-common)
     add_test(NAME unit-${t} COMMAND test-${t})
 endforeach()
+add_executable(test-policy unit/test-policy.c)
+target_link_libraries(test-policy PRIVATE xray-service-parts)
+add_test(NAME unit-policy COMMAND test-policy)
 
 # Integration tests: run real xray on generated configs. They exit 77 (skipped)
 # when xray or python3 is missing.
