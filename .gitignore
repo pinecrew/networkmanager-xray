@@ -1,0 +1,10 @@
+/build/
+/build-*/
+
+# makepkg output (packaging/arch and packaging/aur)
+/packaging/*/src/
+/packaging/*/pkg/
+/packaging/*/*.pkg.tar.*
+/packaging/*/*.tar.xz
+/packaging/aur/networkmanager-vpn-plugin-xray/
+/packaging/aur/.SRCINFO
