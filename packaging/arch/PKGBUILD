@@ -1,0 +1,21 @@
+# Local test build of the AUR package from the working tree two levels up:
+#   cd packaging/arch && makepkg -si      (or: paru -Ui)
+#
+# Everything (versions, dependencies, build, check, package) comes from
+# ../aur/PKGBUILD; only the source is replaced, so this tests exactly what the
+# AUR package will build. Not for publishing: it reads files outside $srcdir.
+
+. "${startdir}/../aur/PKGBUILD"
+
+_root="$(realpath "${startdir}/../..")"
+_deps=(); for _d in "${makedepends[@]}"; do [[ $_d == git ]] || _deps+=("$_d"); done
+makedepends=("${_deps[@]}")
+source=("https://download.kde.org/stable/plasma/${_plasmanmver}/plasma-nm-${_plasmanmver}.tar.xz")
+sha256sums=("${sha256sums[1]}")
+
+prepare() {
+    rm -rf "${srcdir}/${pkgbase}"
+    mkdir -p "${srcdir}/${pkgbase}"
+    cp -r "${_root}"/{CMakeLists.txt,README.md,docs,shared,service,editor,plasma,data,po,tests} \
+        "${srcdir}/${pkgbase}/"
+}
