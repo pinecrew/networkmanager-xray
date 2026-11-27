@@ -47,3 +47,5 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
+install(FILES README.md DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT core)
+install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT core)
