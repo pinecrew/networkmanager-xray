@@ -34,3 +34,8 @@ add_compile_definitions(
     "$<$<COMPILE_LANGUAGE:C>:LOCALEDIR=\"${CMAKE_INSTALL_FULL_LOCALEDIR}\">"
     "$<$<COMPILE_LANGUAGE:C>:NM_XRAY_VERSION=\"${PROJECT_VERSION}\">")
 
+add_subdirectory(shared)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
