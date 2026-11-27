@@ -1,5 +1,12 @@
 # SPDX-FileCopyrightText: 2026 citrux
 # SPDX-License-Identifier: GPL-2.0-or-later
+# Unit tests: no network, no xray, no root.
+foreach(t split)
+    add_executable(test-${t} unit/test-${t}.c)
+    target_link_libraries(test-${t} PRIVATE xray-common)
+    add_test(NAME unit-${t} COMMAND test-${t})
+endforeach()
+
 # Integration tests: run real xray on generated configs. They exit 77 (skipped)
 # when xray or python3 is missing.
 add_executable(test-uri integration/test-uri.c)
