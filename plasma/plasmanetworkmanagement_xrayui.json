@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "citrux"
+            }
+        ],
+        "Category": "VPNService",
+        "Description": "Xray-core client: VLESS, Reality, XTLS-Vision, Trojan",
+        "EnabledByDefault": false,
+        "Icon": "",
+        "License": "GPL",
+        "Name": "Xray (VLESS/Trojan)",
+        "Version": "0.5.0",
+        "Website": ""
+    },
+    "X-NetworkManager-Services": "org.freedesktop.NetworkManager.xray"
+}

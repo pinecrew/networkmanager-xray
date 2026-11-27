@@ -3,6 +3,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(networkmanager-vpn-plugin-xray VERSION 0.5.0 LANGUAGES C)
 
+option(BUILD_PLASMA "Build the Plasma (plasma-nm) UI plugin; needs PLASMA_NM_SOURCE_DIR" ON)
 include(CTest) # BUILD_TESTING, ON by default
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -39,6 +40,9 @@ add_subdirectory(service)
 add_subdirectory(editor)
 add_subdirectory(data)
 add_subdirectory(po)
+if(BUILD_PLASMA)
+    add_subdirectory(plasma)
+endif()
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

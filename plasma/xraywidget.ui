@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>XrayWidget</class>
+ <widget class="QWidget" name="XrayWidget">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>560</width>
+    <height>560</height>
+   </rect>
+  </property>
+  <layout class="QFormLayout" name="form">
+   <item row="0" column="0" colspan="2">
+    <widget class="QGroupBox" name="overview">
+     <property name="title">
+      <string comment="@title:group">Server</string>
+     </property>
+     <layout class="QVBoxLayout" name="overviewLayout">
+      <item>
+       <layout class="QFormLayout" name="overviewForm"/>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="editRow">
+        <item>
+         <spacer name="editSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="editConfig">
+          <property name="toolTip">
+           <string comment="@info:tooltip">Show the configuration as JSON, or replace it with a link or another config</string>
+          </property>
+          <property name="text">
+           <string comment="@action:button">Edit Configuration…</string>
+          </property>
+          <property name="icon">
+           <iconset theme="document-edit"/>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="1" column="0" colspan="2">
+    <widget class="QGroupBox" name="empty">
+     <property name="title">
+      <string comment="@title:group">Server</string>
+     </property>
+     <layout class="QVBoxLayout" name="emptyLayout">
+      <item>
+       <widget class="QLabel" name="emptyTitle">
+        <property name="font">
+         <font>
+          <bold>true</bold>
+         </font>
+        </property>
+        <property name="text">
+         <string comment="@info">No configuration yet</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignHCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="emptyHint">
+        <property name="text">
+         <string comment="@info">Import a share link or an Xray client config in JSON.</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignHCenter</set>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item alignment="Qt::AlignHCenter">
+       <widget class="QPushButton" name="importConfig">
+        <property name="text">
+         <string comment="@action:button">Import Configuration…</string>
+        </property>
+        <property name="icon">
+         <iconset theme="document-import"/>
+        </property>
+        <property name="default">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="dnsLabel">
+     <property name="text">
+      <string comment="@label:textbox">DNS servers:</string>
+     </property>
+     <property name="buddy">
+      <cstring>dns</cstring>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1">
+    <widget class="QLineEdit" name="dns">
+     <property name="toolTip">
+      <string comment="@info:tooltip">Comma-separated IPv4 DNS servers, queried through the tunnel</string>
+     </property>
+     <property name="placeholderText">
+      <string notr="true">1.1.1.1</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="0" colspan="2">
+    <widget class="QGroupBox" name="splitBox">
+     <property name="title">
+      <string comment="@title:group">Split tunneling</string>
+     </property>
+     <layout class="QFormLayout" name="splitForm">
+      <item row="0" column="0">
+       <widget class="QLabel" name="splitModeLabel">
+        <property name="text">
+         <string comment="@label:listbox">Mode:</string>
+        </property>
+        <property name="buddy">
+         <cstring>splitMode</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="splitMode"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="sitesLabel">
+        <property name="text">
+         <string comment="@label">Sites:</string>
+        </property>
+        <property name="buddy">
+         <cstring>sites</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QWidget" name="sitesBox" native="true">
+        <layout class="QHBoxLayout" name="sitesLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QTreeWidget" name="sites">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>110</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string comment="@info:tooltip">Matched by Xray using the host name from TLS, HTTP or QUIC, or by the destination address.</string>
+           </property>
+           <property name="selectionMode">
+            <enum>QAbstractItemView::ExtendedSelection</enum>
+           </property>
+           <property name="rootIsDecorated">
+            <bool>false</bool>
+           </property>
+           <column>
+            <property name="text">
+             <string comment="@title:column">Site</string>
+            </property>
+           </column>
+           <column>
+            <property name="text">
+             <string comment="@title:column">Matches</string>
+            </property>
+           </column>
+          </widget>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="siteButtons">
+           <item>
+            <widget class="QPushButton" name="siteAdd">
+             <property name="toolTip">
+              <string comment="@info:tooltip">Add sites…</string>
+             </property>
+             <property name="text">
+              <string comment="@action:button">Add…</string>
+             </property>
+             <property name="icon">
+              <iconset theme="list-add"/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="siteRemove">
+             <property name="enabled">
+              <bool>false</bool>
+             </property>
+             <property name="toolTip">
+              <string comment="@info:tooltip">Remove selected sites</string>
+             </property>
+             <property name="text">
+              <string comment="@action:button">Remove</string>
+             </property>
+             <property name="icon">
+              <iconset theme="list-remove"/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="siteSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="appsLabel">
+        <property name="text">
+         <string comment="@label">Applications:</string>
+        </property>
+        <property name="buddy">
+         <cstring>apps</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QWidget" name="appsBox" native="true">
+        <layout class="QHBoxLayout" name="appsLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QListWidget" name="apps">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>90</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string comment="@info:tooltip">Matched by the kernel through the app's systemd cgroup (app-ID@….service), so all of an app's processes are covered. Apps started from a terminal are not.</string>
+           </property>
+           <property name="selectionMode">
+            <enum>QAbstractItemView::ExtendedSelection</enum>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="appButtons">
+           <item>
+            <widget class="QPushButton" name="appAdd">
+             <property name="toolTip">
+              <string comment="@info:tooltip">Add applications…</string>
+             </property>
+             <property name="text">
+              <string comment="@action:button">Add…</string>
+             </property>
+             <property name="icon">
+              <iconset theme="list-add"/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="appRemove">
+             <property name="enabled">
+              <bool>false</bool>
+             </property>
+             <property name="toolTip">
+              <string comment="@info:tooltip">Remove selected applications</string>
+             </property>
+             <property name="text">
+              <string comment="@action:button">Remove</string>
+             </property>
+             <property name="icon">
+              <iconset theme="list-remove"/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="appSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
