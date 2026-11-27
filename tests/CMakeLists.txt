@@ -19,8 +19,9 @@ target_link_libraries(test-drop PRIVATE xray-service-parts)
 
 set(integration_env
     "TEST_URI=$<TARGET_FILE:test-uri>"
-    "TEST_DROP=$<TARGET_FILE:test-drop>")
-foreach(t uri drop)
+    "TEST_DROP=$<TARGET_FILE:test-drop>"
+    "NM_XRAY_SERVICE=$<TARGET_FILE:nm-xray-service>")
+foreach(t uri split drop)
     add_test(NAME integration-${t} COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/integration/${t}.sh)
     set_tests_properties(integration-${t} PROPERTIES ENVIRONMENT "${integration_env}" SKIP_RETURN_CODE 77)
 endforeach()
