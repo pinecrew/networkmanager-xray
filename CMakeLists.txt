@@ -36,6 +36,7 @@ add_compile_definitions(
 
 add_subdirectory(shared)
 add_subdirectory(service)
+add_subdirectory(editor)
 add_subdirectory(data)
 if(BUILD_TESTING)
     add_subdirectory(tests)
