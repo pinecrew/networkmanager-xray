@@ -1,0 +1,9 @@
+[VPN Connection]
+name=xray
+service=org.freedesktop.NetworkManager.xray
+program=@LIBEXECDIR@/nm-xray-service
+supports-multiple-connections=false
+supports-safe-private-file-access=true
+
+[libnm]
+plugin=@PLUGINDIR@/libnm-vpn-plugin-xray.so

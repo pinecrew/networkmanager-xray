@@ -1,0 +1,2 @@
+# Xray-core runs as this user, with CAP_NET_ADMIN only (to create the TUN device).
+u nm-xray - "NetworkManager Xray VPN" - -
