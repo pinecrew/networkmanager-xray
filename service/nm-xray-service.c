@@ -297,8 +297,10 @@ resolve4 (const char *host, guint32 *out, GError **error)
 
 /* Interface of the current IPv4 default route (lowest metric), or NULL;
  * its gateway (network byte order, 0 if none) in *gw_out. */
+/* The lowest-metric IPv4 default route: its interface, and its gateway in
+ * *gw_out. With @only, just that interface's default route counts. */
 static char *
-default_route (const char *exclude, guint32 *gw_out)
+default_route (const char *only, const char *exclude, guint32 *gw_out)
 {
 	g_autofree char *contents = NULL;
 	g_auto (GStrv) lines = NULL;
@@ -329,6 +331,8 @@ default_route (const char *exclude, guint32 *gw_out)
 			continue;
 		if (exclude && g_str_equal (iface, exclude))
 			continue;
+		if (only && !g_str_equal (iface, only))
+			continue;
 		if (metric < best_metric) {
 			g_free (best);
 			best = g_strdup (iface);
@@ -338,6 +342,40 @@ default_route (const char *exclude, guint32 *gw_out)
 		}
 	}
 	return best;
+}
+
+/* The device NetworkManager runs this VPN on (the active connection's base
+ * device). That is the physical uplink even when another VPN holds the
+ * default route, and NM takes this VPN down when the device goes away.
+ * NULL if NM does not know (yet). */
+static char *
+nm_parent_iface (const char *uuid)
+{
+	g_autoptr (GError) error = NULL;
+	g_autoptr (NMClient) client = nm_client_new (NULL, &error);
+	const GPtrArray *acs;
+
+	if (!client) {
+		_LOGD ("uplink: cannot ask NetworkManager: %s", error->message);
+		return NULL;
+	}
+	acs = nm_client_get_active_connections (client);
+	for (guint i = 0; acs && i < acs->len; i++) {
+		NMActiveConnection *ac = g_ptr_array_index (acs, i);
+		const GPtrArray *devs;
+		const char *iface;
+
+		if (!NM_IS_VPN_CONNECTION (ac) || g_strcmp0 (nm_active_connection_get_uuid (ac), uuid))
+			continue;
+		devs = nm_active_connection_get_devices (ac);
+		if (!devs || devs->len == 0)
+			return NULL;
+		iface = nm_device_get_ip_iface (g_ptr_array_index (devs, 0));
+		if (!iface)
+			iface = nm_device_get_iface (g_ptr_array_index (devs, 0));
+		return g_strdup (iface);
+	}
+	return NULL;
 }
 
 /*****************************************************************************/
@@ -1356,7 +1394,16 @@ real_connect (NMVpnServicePlugin *plugin, NMConnection *connection, GError **err
 	g_clear_handle_id (&gl.kernel_cleanup_id, g_source_remove);
 	kernel_cleanup ();
 
-	priv->uplink = default_route (priv->tun, &priv->uplink_gw);
+	/* NM's base device for this VPN; the default route is only a fallback,
+	 * since it may well belong to another VPN that can go away under us. */
+	priv->uplink = nm_parent_iface (nm_connection_get_uuid (connection));
+	if (priv->uplink) {
+		g_free (default_route (priv->uplink, NULL, &priv->uplink_gw));
+	} else {
+		priv->uplink = default_route (NULL, priv->tun, &priv->uplink_gw);
+		_LOGD ("uplink: NetworkManager named no base device, using the default route (%s)",
+		       priv->uplink ? priv->uplink : "none");
+	}
 	if (!g_str_equal (opt (s_vpn, NM_XRAY_KEY_BIND_UPLINK, "yes"), "no"))
 		uplink = g_strdup (priv->uplink);
 
@@ -1525,7 +1572,7 @@ dump_config (const char *path,
              const char *apps)
 {
 	g_autoptr (GError) error = NULL;
-	g_autofree char *uplink = bind ? g_strdup (bind) : default_route (tun, NULL);
+	g_autofree char *uplink = bind ? g_strdup (bind) : default_route (NULL, tun, NULL);
 	g_autofree char *json = NULL;
 	g_autofree char *app_src = NULL;
 	guint32 server = 0;

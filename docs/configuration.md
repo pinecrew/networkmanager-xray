@@ -10,7 +10,7 @@
 | `mtu`         | `1500`             | TUN MTU |
 | `address`     | `172.19.0.1/30`    | IPv4 address of the TUN interface |
 | `dns`         | `1.1.1.1`          | comma-separated IPv4 DNS servers, queried through the tunnel |
-| `bind-uplink` | `yes`              | bind outbounds to the current default-route interface |
+| `bind-uplink` | `yes`              | bind outbounds to the VPN's base device (the physical uplink) |
 | `split-mode`  | `off`              | `exclude`: listed sites/apps bypass the VPN; `include`: only they use it |
 | `split-sites` | (none)             | space-separated sites, see [Split tunnelling](#split-tunnelling) |
 | `split-apps`  | (none)             | space-separated application IDs, see [Split tunnelling](#split-tunnelling) |

@@ -66,8 +66,11 @@ Known consequences:
 
 - Only the first proxy outbound is pinned. Extra proxy outbounds that use host
   names resolve through the system resolver, which by then is inside the tunnel.
-- The uplink is the default-route interface at connect time. If it changes, reconnect.
-  NetworkManager normally tears the VPN down together with its base device anyway.
+- The uplink is the VPN's base device as NetworkManager reports it at connect
+  time (falling back to the lowest-metric default route), not whatever holds
+  the default route: with another VPN connected first, that would be the other
+  VPN's tun device, and Xray would die with it. NetworkManager tears this VPN
+  down together with its base device.
 
 ## Split tunnelling
 
