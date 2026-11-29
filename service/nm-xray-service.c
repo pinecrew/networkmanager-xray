@@ -87,7 +87,6 @@ static struct {
 	GPid dying_pid; /* an xray that was told to stop but may still be exiting */
 	guint dying_watch;
 	guint kernel_cleanup_id;
-	guint quit_id;
 } gl = {
 	.log_level = LOG_NOTICE,
 };
@@ -1291,7 +1290,6 @@ real_connect (NMVpnServicePlugin *plugin, NMConnection *connection, GError **err
 	gboolean ok;
 	gint64 mtu;
 
-	g_clear_handle_id (&gl.quit_id, g_source_remove);
 	if (priv->pid > 0) {
 		g_set_error (
 		    error, NM_VPN_PLUGIN_ERROR, NM_VPN_PLUGIN_ERROR_WRONG_STATE, _ ("already connected"));
@@ -1537,28 +1535,18 @@ nm_xray_plugin_class_init (NMXrayPluginClass *klass)
 /*****************************************************************************/
 
 static gboolean
-quit_now (gpointer loop)
-{
-	gl.quit_id = 0;
-	g_main_loop_quit (loop);
-	return G_SOURCE_REMOVE;
-}
-
-static gboolean
 signal_handler (gpointer loop)
 {
 	g_main_loop_quit (loop);
 	return G_SOURCE_REMOVE;
 }
 
-/* libnm emits "quit" as soon as a connection reaches STOPPED, but NM may
- * already have queued the next Connect to this instance (down; up). Exiting
- * right away loses it, so quitting waits a moment and a Connect cancels it. */
+/* libnm emits "quit" once the connection reaches STOPPED: exit right away,
+ * like NetworkManager's other VPN services. */
 static void
 quit_mainloop (NMVpnServicePlugin *plugin, gpointer loop)
 {
-	if (!gl.quit_id)
-		gl.quit_id = g_timeout_add (2000, quit_now, loop);
+	g_main_loop_quit (loop);
 }
 
 /* --dump-config: print the config Xray would get, without D-Bus or root.
