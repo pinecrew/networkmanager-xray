@@ -277,6 +277,26 @@ contains_part (const char *name, const char *id)
 	return FALSE;
 }
 
+/* the id is the first '-'/'@'-delimited part of the name: "kitty-1083-0" */
+static gboolean
+leading_part (const char *name, const char *id)
+{
+	gsize n = strlen (id);
+	return n && g_str_has_prefix (name, id) && boundary (name[n]);
+}
+
+/* "<name>-<more>.scope" outside the "app-" naming -> "<name>-<more>", else NULL.
+ * Only scopes: services and slices there are the user's own units. */
+static char *
+helper_scope_body (const char *cgroup_name)
+{
+	g_autofree char *u = unescape_unit (cgroup_name);
+
+	if (g_str_has_prefix (u, "app-") || !g_str_has_suffix (u, ".scope") || !strchr (u, '-'))
+		return NULL;
+	return g_strndup (u, strlen (u) - strlen (".scope"));
+}
+
 gboolean
 xray_split_cgroup_matches (const char *cgroup_name, const char *app_id)
 {
@@ -284,17 +304,28 @@ xray_split_cgroup_matches (const char *cgroup_name, const char *app_id)
 	g_autofree char *lb = NULL;
 	g_autofree char *li = NULL;
 
-	if (!body || !app_id || !*app_id)
+	gboolean helper = FALSE;
+
+	if (!app_id || !*app_id)
 		return FALSE;
+	if (!body) {
+		/* Some apps put their children in scopes without the "app-" prefix,
+		 * named after themselves: kitty (app-kitty@….service) runs each
+		 * window's shell in kitty-<pid>-<n>.scope. */
+		body = helper_scope_body (cgroup_name);
+		if (!body)
+			return FALSE;
+		helper = TRUE;
+	}
 	lb = g_ascii_strdown (body, -1);
 	li = g_ascii_strdown (app_id, -1);
-	if (contains_part (lb, li))
-		return TRUE;
 	/* "foo.desktop" names the desktop file of app "foo"; but ids like
-     * "org.telegram.desktop" end in ".desktop" themselves, tried above */
+     * "org.telegram.desktop" end in ".desktop" themselves, so try both */
+	if (helper ? leading_part (lb, li) : contains_part (lb, li))
+		return TRUE;
 	if (g_str_has_suffix (li, ".desktop")) {
 		li[strlen (li) - 8] = '\0';
-		if (contains_part (lb, li))
+		if (helper ? leading_part (lb, li) : contains_part (lb, li))
 			return TRUE;
 	}
 	/* Apps put helper processes in scopes named by their short name, e.g.
@@ -305,11 +336,10 @@ xray_split_cgroup_matches (const char *cgroup_name, const char *app_id)
 		const char *dot = strrchr (li, '.');
 		if (dot) {
 			const char *last = dot + 1;
-			gsize n = strlen (last);
 			/* only as the leading part of the name ("ghostty-surface-..."), so
              * "com.example.client" does not match "app-foo-client-1.scope" */
-			if (n >= 3 && !g_str_equal (last, "desktop") && g_str_has_prefix (lb, last))
-				return boundary (lb[n]);
+			if (strlen (last) >= 3 && !g_str_equal (last, "desktop") && leading_part (lb, last))
+				return TRUE;
 		}
 	}
 	return FALSE;

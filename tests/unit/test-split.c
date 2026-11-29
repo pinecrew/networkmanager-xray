@@ -76,6 +76,16 @@ main (void)
 	/* the last component only matches at the start of the name */
 	match ("app-foo-client-1.scope", "com.example.client", FALSE);
 	match ("app-client@x.service", "com.example.client", TRUE);
+	/* kitty runs each window's shell in kitty-<pid>-<n>.scope, no "app-" */
+	match ("kitty-1083-0.scope", "kitty", TRUE);
+	match ("kitty-1083-0.scope", "kitty.desktop", TRUE);
+	match ("kitty-1083-0.scope", "net.kovidgoyal.kitty", TRUE);
+	match ("kittyx-1083-0.scope", "kitty", FALSE);
+	match ("foo-kitty-1.scope", "kitty", FALSE);
+	match ("kitty-1083-0.service", "kitty", FALSE);
+	match ("kitty.scope", "kitty", FALSE);
+	match ("drkonqi-coredump-launcher@1-4407-0.service", "drkonqi", FALSE);
+	appid ("kitty-1083-0.scope", NULL);
 	match ("session.slice", "zen", FALSE);
 	match ("cgroup.procs", "zen", FALSE);
 

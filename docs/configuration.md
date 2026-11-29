@@ -95,6 +95,9 @@ what the editor shows in parentheses after the app name, usually the desktop
 file name.
 
 - All of an app's processes are covered, including helpers it starts later.
+- Scopes an app starts for its children under its own name count as the app:
+  ghostty's `app-ghostty-surface-…` and kitty's `kitty-<pid>-<n>.scope` (one
+  per window's shell).
 - An app started from a terminal is in the terminal's cgroup instead.
 - The service watches `app.slice` and adds new instances as they start.
 
