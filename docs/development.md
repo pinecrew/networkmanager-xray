@@ -101,7 +101,7 @@ There are two PKGBUILDs that share one definition:
 
 | file | builds from | used for |
 |---|---|---|
-| `packaging/aur/PKGBUILD` | git tag `v${pkgver}` at `url` | the AUR package; the only full recipe |
+| `packaging/aur/PKGBUILD` | git tag `${pkgver}` at `url` | the AUR package; the only full recipe |
 | `packaging/arch/PKGBUILD` | the working tree | local test builds before tagging |
 
 The local one sources `../aur/PKGBUILD` and replaces only `source` and `prepare()`,
@@ -115,7 +115,9 @@ cd packaging/arch && makepkg -si      # test the current tree
 
 Releasing:
 
-1. Bump `pkgver` (reset `pkgrel=1`) in `packaging/aur/PKGBUILD`, commit, then tag and push `v${pkgver}`.
+1. Bump `pkgver` (reset `pkgrel=1`) in `packaging/aur/PKGBUILD`, the `project()` VERSION in
+   `CMakeLists.txt` and `Version` in `plasma/plasmanetworkmanagement_xrayui.json`;
+   commit, then tag and push `${pkgver}` (no `v` prefix).
 2. Copy that PKGBUILD into the AUR repository (`ssh://aur@aur.archlinux.org/networkmanager-vpn-plugin-xray.git`),
    run `makepkg --printsrcinfo > .SRCINFO`, commit both and push.
 
