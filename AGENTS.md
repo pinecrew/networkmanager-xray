@@ -100,4 +100,27 @@ makepkg -fi    # build and install exactly the packages just built (asks for sud
 
 ## Git
 
-- Commit messages: imperative subject, a body explaining the cause and the fix.
+- Commit subjects are scope-based, as in NetworkManager:
+  `<scope>: <imperative summary>`, lowercase after the colon, no trailing
+  period, about 72 columns at most. Example:
+  `service: quit as soon as the connection stops`.
+- Pick the scope from what the change is about:
+
+  | scope | covers |
+  |---|---|
+  | `service` | `service/` (nm-xray-service, policy routing, privilege drop) |
+  | `split` | split tunnelling: `shared/xray-split.*`, its nftables/cgroup handling |
+  | `uri`, `import`, `geodata` | the matching `shared/xray-*` module |
+  | `editor` | `editor/` (libnm editor plugin) |
+  | `plasma` | `plasma/` |
+  | `data` | `data/` (`.name` file, D-Bus policy, sysusers) |
+  | `po` | translations and gettext setup |
+  | `tests` | test-only changes (fixes ship their tests in the same commit) |
+  | `build` | CMake, `.clang-format`, repository layout |
+  | `packaging` | `packaging/` PKGBUILDs |
+  | `docs` | `README.md`, `docs/`, `AGENTS.md` alone |
+  | `all` | genuinely tree-wide changes (mass renames, reformatting) |
+
+  If a change needs two scopes, it is usually two commits; otherwise use the
+  scope of the behaviour that changed (docs and tests ride along with it).
+- The body explains the cause and the fix, wrapped at 72 columns.
