@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 citrux
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.22)
-project(networkmanager-vpn-plugin-xray VERSION 0.1.0 LANGUAGES C)
+project(networkmanager-vpn-plugin-xray VERSION 0.1.1 LANGUAGES C)
 
 option(BUILD_CORE "Build the VPN service, the libnm editor plugin and their data files" ON)
 option(BUILD_PLASMA "Build the Plasma (plasma-nm) UI plugin; needs PLASMA_NM_SOURCE_DIR" ON)
