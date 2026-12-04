@@ -3,7 +3,11 @@
 cmake_minimum_required(VERSION 3.22)
 project(networkmanager-vpn-plugin-xray VERSION 0.1.0 LANGUAGES C)
 
+option(BUILD_CORE "Build the VPN service, the libnm editor plugin and their data files" ON)
 option(BUILD_PLASMA "Build the Plasma (plasma-nm) UI plugin; needs PLASMA_NM_SOURCE_DIR" ON)
+if(NOT BUILD_CORE AND NOT BUILD_PLASMA)
+    message(FATAL_ERROR "BUILD_CORE and BUILD_PLASMA are both OFF: nothing to build")
+endif()
 include(CTest) # BUILD_TESTING, ON by default
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -35,17 +39,20 @@ add_compile_definitions(
     "$<$<COMPILE_LANGUAGE:C>:LOCALEDIR=\"${CMAKE_INSTALL_FULL_LOCALEDIR}\">"
     "$<$<COMPILE_LANGUAGE:C>:NM_XRAY_VERSION=\"${PROJECT_VERSION}\">")
 
+# shared/ is used by both halves. BUILD_CORE=OFF builds only the Plasma plugin
+# (and its selftest), against an installed core package.
 add_subdirectory(shared)
-add_subdirectory(service)
-add_subdirectory(editor)
-add_subdirectory(data)
-add_subdirectory(po)
+if(BUILD_CORE)
+    add_subdirectory(service)
+    add_subdirectory(editor)
+    add_subdirectory(data)
+    add_subdirectory(po)
+    if(BUILD_TESTING)
+        add_subdirectory(tests)
+    endif()
+    install(FILES README.md DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT core)
+    install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT core)
+endif()
 if(BUILD_PLASMA)
     add_subdirectory(plasma)
 endif()
-if(BUILD_TESTING)
-    add_subdirectory(tests)
-endif()
-
-install(FILES README.md DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT core)
-install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT core)

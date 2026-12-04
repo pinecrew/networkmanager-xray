@@ -38,12 +38,14 @@ sudo cmake --install build --component core      # service + nmcli support only
 sudo cmake --install build --component plasma    # Plasma plugin only
 ```
 
-Without Plasma: `-DBUILD_PLASMA=OFF` (no Qt or KDE needed).
+Without Plasma: `-DBUILD_PLASMA=OFF` (no Qt or KDE needed). Only the Plasma
+plugin, against an installed service: `-DBUILD_CORE=OFF`.
 
 | option | default | |
 |---|---|---|
+| `BUILD_CORE` | `ON` | build the service, the libnm editor plugin, data files, translations and the C tests |
 | `BUILD_PLASMA` | `ON` | build the Plasma plugin |
-| `BUILD_TESTING` | `ON` | build the tests and the Plasma selftest |
+| `BUILD_TESTING` | `ON` | build the tests (with `BUILD_CORE`) and the Plasma selftest (with `BUILD_PLASMA`) |
 | `PLASMA_NM_SOURCE_DIR` | | plasma-nm source tree matching the installed version |
 | `CMAKE_INSTALL_LIBEXECDIR` | `libexec` | where `nm-xray-service` goes; Arch uses `lib` |
 | `NM_PLUGIN_DIR` | `<libdir>/NetworkManager` | editor plugin and `VPN/*.name` |
