@@ -13,7 +13,8 @@ data/          nm-xray-service.name.in, D-Bus policy, sysusers entry
 tests/unit/        no network, no xray, no root
 tests/integration/ run real xray on generated configs; drop.sh needs root
 docs/          this documentation
-packaging/arch/    split PKGBUILD for both packages
+packaging/aur/     one PKGBUILD per package, as published in the AUR
+packaging/arch/    local builds of those PKGBUILDs from the working tree
 ```
 
 Directory names say what each part is rather than following upstream
@@ -89,7 +90,7 @@ installs no headers and has no stable ABI. This plugin therefore:
   plasma-nm normally generates at build time), and
 - must be rebuilt whenever plasma-nm changes, at least for each new 6.x series.
 
-On Arch the PKGBUILD downloads the matching plasma-nm source (`_plasmanmver`),
+On Arch the Plasma PKGBUILD downloads the matching plasma-nm source (`_plasmanmver`),
 and the Plasma package depends on `plasma-nm>=X.Y.Z, <X.Y.99`. When plasma-nm
 moves to a new series, pacman refuses the upgrade until you bump `_plasmanmver`
 and its checksum and rebuild.
@@ -99,45 +100,46 @@ carries plugins for other third-party VPN types.
 
 ## Packaging (Arch / AUR)
 
-There are two PKGBUILDs that share one definition:
+Each package is its own AUR package with its own PKGBUILD, so installing the
+service alone needs no Qt or KDE, and a plasma-nm rebuild touches only the
+Plasma package:
 
-| file | builds from | used for |
+| package | AUR PKGBUILD | CMake |
 |---|---|---|
-| `packaging/aur/PKGBUILD` | git tag `${pkgver}` at `url` | the AUR package; the only full recipe |
-| `packaging/arch/PKGBUILD` | the working tree | local test builds before tagging |
+| `networkmanager-vpn-plugin-xray` | `packaging/aur/networkmanager-vpn-plugin-xray/PKGBUILD` | `-DBUILD_PLASMA=OFF`, installs `--component core` |
+| `plasma-nm-vpn-plugin-xray` | `packaging/aur/plasma-nm-vpn-plugin-xray/PKGBUILD` | `-DBUILD_CORE=OFF`, installs `--component plasma` |
 
-The local one sources `../aur/PKGBUILD` and replaces only `source` and `prepare()`,
-so a local build runs exactly the `build()`, `check()` and `package()` the AUR
-package will run. Both build the two packages from one CMake build, installed
-twice with `--component core` and `--component plasma`.
+Both build from the git tag `${pkgver}`. For each there is a local
+`packaging/arch/<pkgname>/PKGBUILD` that sources the AUR one and then
+`packaging/arch/local.sh`, which replaces only the project source (the first
+`source` entry) and adds a `prepare()` copying the working tree. A local build
+therefore runs exactly the `build()`, `check()` and `package()` the AUR package
+will run.
 
 ```sh
-cd packaging/arch && makepkg -si      # test the current tree
+cd packaging/arch/networkmanager-vpn-plugin-xray && makepkg -fi   # service first
+cd ../plasma-nm-vpn-plugin-xray && makepkg -fi                    # depends on it
 ```
 
 Releasing:
 
-1. Bump `pkgver` (reset `pkgrel=1`) in `packaging/aur/PKGBUILD`, the `project()` VERSION in
+1. Bump `pkgver` (reset `pkgrel=1`) in both AUR PKGBUILDs, the `project()` VERSION in
    `CMakeLists.txt` and `Version` in `plasma/plasmanetworkmanagement_xrayui.json`;
    commit, then tag and push `${pkgver}` (no `v` prefix).
-2. Copy that PKGBUILD into the AUR repository (`ssh://aur@aur.archlinux.org/networkmanager-vpn-plugin-xray.git`),
-   run `makepkg --printsrcinfo > .SRCINFO`, commit both and push.
+2. For each package, copy its PKGBUILD into its AUR repository
+   (`ssh://aur@aur.archlinux.org/<pkgname>.git`), run
+   `makepkg --printsrcinfo > .SRCINFO`, commit both and push. Push the service
+   first: the Plasma package depends on `networkmanager-vpn-plugin-xray=${pkgver}`.
 
 The project source comes from a git tag, so its checksum is `SKIP` and doesn't
 need updating. Only the plasma-nm tarball has a checksum. When plasma-nm moves to
-a new series, bump `_plasmanmver`, its checksum and `pkgrel`, then push to the AUR again.
-No new tag is needed.
+a new series, bump `_plasmanmver`, its checksum and `pkgrel` in the Plasma
+PKGBUILD only, then push that package to the AUR again. No new tag is needed.
 
-Split packages share `pkgver` and `pkgrel`, so a plasma-nm rebuild also bumps the
-service package, even though its files don't change.
-
-`xray` appears in two places. It's a runtime `depends` of the service package,
-because the service runs it. It's also in the global `checkdepends`, because
-`makepkg` doesn't install per-package `depends` before `check()`, and the
-integration tests run xray.
-
-Before the first AUR upload, publish the repository and replace the `FIXME` `url`
-in `packaging/aur/PKGBUILD`.
+`xray` appears in two places of the service PKGBUILD. It's a runtime `depends`,
+because the service runs it, and a `checkdepends`, because the integration
+tests run it. Neither has a version, so `xray`, `xray-bin` and `xray-git`
+(which all provide `xray`) satisfy both.
 
 ## License
 

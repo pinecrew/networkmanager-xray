@@ -18,21 +18,21 @@ the service, split tunnelling and privilege drop work;
 | `plasma/` | `plasmanetworkmanagement_xrayui.so` (Qt 6 / KF6) and its headless `selftest` |
 | `data/` | `.name` file, D-Bus policy, sysusers entry |
 | `tests/` | `unit/` (no network, no root) and `integration/` (real `xray`; `drop.sh` needs root) |
-| `packaging/` | `aur/PKGBUILD` (release recipe) and `arch/PKGBUILD` (local builds) |
+| `packaging/` | `aur/<pkgname>/PKGBUILD` (release recipes, one per package) and `arch/<pkgname>/PKGBUILD` (local builds) |
 
 ## Build and test (development loop)
 
 ```sh
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBEXECDIR=lib \
-    -DPLASMA_NM_SOURCE_DIR=$PWD/packaging/arch/src/plasma-nm-6.8.3
+    -DPLASMA_NM_SOURCE_DIR=$PWD/packaging/arch/plasma-nm-vpn-plugin-xray/src/plasma-nm-6.8.3
 cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
 - The Plasma plugin compiles against the **source tree** of the installed
-  plasma-nm version. A `makepkg` run in `packaging/arch` extracts it to
-  `packaging/arch/src/plasma-nm-<ver>`; the existing `build/` already points
-  there. Without it, configure with `-DBUILD_PLASMA=OFF`.
+  plasma-nm version. A `makepkg` run in `packaging/arch/plasma-nm-vpn-plugin-xray`
+  extracts it to `packaging/arch/plasma-nm-vpn-plugin-xray/src/plasma-nm-<ver>`.
+  Without it, configure with `-DBUILD_PLASMA=OFF`.
 - Tests whose requirements are missing report *Skipped*, not failed.
   `integration-drop` always skips unless run as root.
 - Single test binaries live in `build/tests/` (e.g. `build/tests/test-split`
@@ -40,26 +40,30 @@ ctest --test-dir build --output-on-failure
 - `nm-xray-service --dump-config` prints the Xray config the service would
   generate, without D-Bus or root. Its output contains credentials.
 
-## Installing locally: always via `packaging/arch/PKGBUILD`
+## Installing locally: always via `packaging/arch/<pkgname>/PKGBUILD`
 
 Do not `cmake --install` into `/usr` on the dev machine: the installed files are
-owned by pacman packages. Reinstall by building packages from the working tree:
+owned by pacman packages. Reinstall by building packages from the working tree,
+one directory per package, the service first (the Plasma package depends on it):
 
 ```sh
-cd packaging/arch
-makepkg -f     # build-only test: both packages; check() runs the full ctest suite
-makepkg -fi    # build and install exactly the packages just built (asks for sudo)
+cd packaging/arch/networkmanager-vpn-plugin-xray
+makepkg -f     # build-only test; check() runs the C tests
+makepkg -fi    # build and install exactly the package just built (asks for sudo)
+cd ../plasma-nm-vpn-plugin-xray
+makepkg -fi    # Plasma plugin only (-DBUILD_CORE=OFF); check() runs its selftest
 ```
 
-- `packaging/arch/PKGBUILD` sources `../aur/PKGBUILD` and only replaces
-  `source`/`prepare()`: `prepare()` copies the **working tree (uncommitted
-  changes included)**, then runs exactly the AUR package's `build()`,
-  `check()` and `package()`. A successful `makepkg` is therefore also the test
-  that the AUR package builds, passes its tests and splits correctly; run it
-  after changing CMake files, install rules, `data/`, or the PKGBUILDs.
+- Each `packaging/arch/<pkgname>/PKGBUILD` sources `../../aur/<pkgname>/PKGBUILD`
+  and then `../local.sh`, which only replaces the project source and adds a
+  `prepare()` that copies the **working tree (uncommitted changes included)**;
+  `build()`, `check()` and `package()` are exactly the AUR package's. A
+  successful `makepkg` is therefore also the test that the AUR package builds
+  and passes its tests; run it after changing CMake files, install rules,
+  `data/`, or the PKGBUILDs.
 - `pkgver`/`pkgrel` stay the same between local builds; `pacman -U` reinstalls
   the same version fine, and `-f` makes `makepkg` overwrite the old package file.
-  Older `*.pkg.tar.zst` files pile up in `packaging/arch/`; when installing by
+  Older `*.pkg.tar.zst` files pile up in `packaging/arch/<pkgname>/`; when installing by
   hand with `pacman -U`, name the current `pkgver-pkgrel`, not a glob.
 - Installing needs sudo. Ask the user for the password; never guess it.
 

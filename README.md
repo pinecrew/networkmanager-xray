@@ -17,22 +17,31 @@ network applet, set it up in System Settings, or script it with `nmcli`.
 
 ### Arch Linux
 
-Clone this repository, then build and install the packages:
+There are two packages in the AUR:
+
+- `networkmanager-vpn-plugin-xray`: the VPN itself and `nmcli` support. Needs
+  only `libnm` and `json-glib` to build, no Qt or KDE.
+- `plasma-nm-vpn-plugin-xray`: the Plasma settings and applet integration.
 
 ```sh
-cd packaging/arch
-makepkg -si
+paru -S networkmanager-vpn-plugin-xray plasma-nm-vpn-plugin-xray
 ```
 
-You get two packages:
-
-- `networkmanager-vpn-plugin-xray`: the VPN itself and `nmcli` support. Pulls in `xray`.
-- `plasma-nm-vpn-plugin-xray`: the Plasma settings and applet integration.
+Any package that provides `xray` works: `xray` (built from source), `xray-bin`
+(the upstream release binary) or `xray-git`. Your AUR helper may ask which one
+to use; to pick in advance, install it first, e.g. `paru -S xray-bin`.
 
 The Plasma package is built for one plasma-nm release series. When plasma-nm
 moves to a new 6.x series, pacman holds the upgrade back until you rebuild and
-reinstall this package with the same commands
-([why](docs/development.md#the-plasma-plugin-and-plasma-nm-versions)).
+reinstall it ([why](docs/development.md#the-plasma-plugin-and-plasma-nm-versions)).
+
+To build the current source instead, clone this repository and build each
+package in its directory, the service first:
+
+```sh
+cd packaging/arch/networkmanager-vpn-plugin-xray && makepkg -si
+cd ../plasma-nm-vpn-plugin-xray && makepkg -si
+```
 
 For sites and countries in split tunnelling (`geosite:` / `geoip:`), also
 install `v2ray-domain-list-community` and `v2ray-geoip`.

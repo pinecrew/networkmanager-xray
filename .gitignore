@@ -1,10 +1,15 @@
 /build/
 /build-*/
 
-# makepkg output (packaging/arch and packaging/aur)
+# makepkg output (packaging/{arch,aur}/<pkgname>/)
+/packaging/*/*/src/
+/packaging/*/*/pkg/
+/packaging/*/*/*.pkg.tar.*
+/packaging/*/*/*.tar.xz
+/packaging/aur/*/networkmanager-xray/
+/packaging/aur/*/.SRCINFO
+# leftovers of the former single split PKGBUILD
 /packaging/*/src/
 /packaging/*/pkg/
 /packaging/*/*.pkg.tar.*
 /packaging/*/*.tar.xz
-/packaging/aur/networkmanager-vpn-plugin-xray/
-/packaging/aur/.SRCINFO

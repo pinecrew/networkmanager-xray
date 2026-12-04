@@ -1,0 +1,10 @@
+# Local test build of the AUR package plasma-nm-vpn-plugin-xray from the working tree:
+#   cd packaging/arch/plasma-nm-vpn-plugin-xray && makepkg -fi
+#
+# Everything (versions, dependencies, build, check, package) comes from
+# ../../aur/plasma-nm-vpn-plugin-xray/PKGBUILD; ../local.sh replaces only the project
+# source, so this tests exactly what the AUR package will build. Not for
+# publishing: it reads files outside $srcdir.
+
+. "${startdir}/../../aur/plasma-nm-vpn-plugin-xray/PKGBUILD"
+. "${startdir}/../local.sh"
