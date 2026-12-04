@@ -12,7 +12,7 @@
 
 pkgname=networkmanager-vpn-plugin-xray
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="NetworkManager VPN plugin for Xray-core (VLESS/Reality/XTLS, Trojan) using Xray's native TUN"
 arch=('x86_64')
 url='https://github.com/pinecrew/networkmanager-xray'

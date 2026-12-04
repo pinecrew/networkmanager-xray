@@ -15,7 +15,7 @@
 
 pkgname=plasma-nm-vpn-plugin-xray
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 _plasmanmver=6.8.3
 pkgdesc="Plasma network management UI plugin for Xray VPN connections"
 arch=('x86_64')
