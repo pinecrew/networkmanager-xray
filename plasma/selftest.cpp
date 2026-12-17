@@ -181,7 +181,7 @@ int main(int argc, char **argv)
         // a pasted web address, the vpn.data syntax, an address, a duplicate
         addThrough(siteAdd, "addSitesDialog", QStringLiteral("https://www.Example.com/path geosite:category-ads-all 10.0.0.0/8 example.com"));
         // a searched list, ticked
-        const bool geo = QFile::exists(QStringLiteral("/usr/share/xray/geosite.dat"));
+        const bool geo = QFile::exists(QStringLiteral("/usr/share/xray/geosite.dat")) || QFile::exists(QStringLiteral("/usr/share/v2ray/geosite.dat"));
         if (geo)
             addThrough(siteAdd, "addSitesDialog", QStringLiteral("youtube"), {QStringLiteral("geosite:youtube")});
         addThrough(appAdd, "addAppsDialog", QStringLiteral("zen"));

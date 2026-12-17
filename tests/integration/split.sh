@@ -10,7 +10,13 @@ T=${TEST_URI:-$BUILD/tests/test-uri}
 SERVICE=${NM_XRAY_SERVICE:-$BUILD/service/nm-xray-service}
 XRAY=${XRAY:-xray}
 command -v "$XRAY" >/dev/null && command -v python3 >/dev/null || { echo "skip  split.sh (needs xray and python3)"; exit 77; }
-export XRAY_LOCATION_ASSET=${XRAY_LOCATION_ASSET:-/usr/share/xray}
+if [ -z "${XRAY_LOCATION_ASSET:-}" ]; then
+    XRAY_LOCATION_ASSET=/usr/share/xray
+    for d in /usr/share/xray /usr/share/v2ray; do
+        [ -s "$d/geosite.dat" ] || [ -s "$d/geoip.dat" ] && { XRAY_LOCATION_ASSET=$d; break; }
+    done
+fi
+export XRAY_LOCATION_ASSET
 fail=0
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 
@@ -19,7 +25,7 @@ PBK=$($XRAY x25519 | awk -F': *' 'tolower($0) ~ /^(public|password)/ {print $2; 
     > "$TMP/base.json" 2>/dev/null
 
 geo=""
-[ -s /usr/share/xray/geoip.dat ] && [ -s /usr/share/xray/geosite.dat ] && geo=1
+[ -s "$XRAY_LOCATION_ASSET/geoip.dat" ] && [ -s "$XRAY_LOCATION_ASSET/geosite.dat" ] && geo=1
 
 # The proxy is not the first outbound, and is a host name with TLS but no
 # tlsSettings: pinning it to an IP must keep SNI and the WebSocket Host.

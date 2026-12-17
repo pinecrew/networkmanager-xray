@@ -4,6 +4,7 @@
  * on synthetic data so no .dat files need to be installed. */
 #include "xray-geodata.h"
 
+#include <glib/gstdio.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -38,6 +39,25 @@ main (void)
 	       "synthetic list -> cn ru");
 	CHECK (bad == NULL, "truncated data rejected");
 	CHECK (none == NULL, "missing file -> NULL");
+
+	{
+		g_autofree char *tmp = g_dir_make_tmp ("test-geodata-XXXXXX", NULL);
+		g_autofree char *empty = g_build_filename (tmp, "xray", NULL);
+		g_autofree char *full = g_build_filename (tmp, "v2ray", NULL);
+		g_autofree char *dat = g_build_filename (full, "geoip.dat", NULL);
+		const char *dirs[] = { empty, full, NULL };
+		const char *missing[] = { "/nonexistent/a", "/nonexistent/b", NULL };
+
+		g_mkdir (empty, 0700);
+		g_mkdir (full, 0700);
+		g_file_set_contents (dat, "", 0, NULL);
+		CHECK (g_str_equal (xray_geodata_dir (dirs), full), "dir with geoip.dat chosen");
+		CHECK (g_str_equal (xray_geodata_dir (missing), "/nonexistent/a"), "no dat -> first dir");
+		g_unlink (dat);
+		g_rmdir (full);
+		g_rmdir (empty);
+		g_rmdir (tmp);
+	}
 
 	return fails ? 1 : 0;
 }

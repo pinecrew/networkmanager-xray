@@ -22,6 +22,7 @@
 
 #include "nm-service-defines.h"
 #include "xray-drop.h"
+#include "xray-geodata.h"
 #include "xray-policy.h"
 #include "xray-split.h"
 #include "xray-uri.h"
@@ -1430,10 +1431,10 @@ real_connect (NMVpnServicePlugin *plugin, NMConnection *connection, GError **err
 	if (conf_fd < 0)
 		goto fail;
 	{
+		g_autofree char *asset =
+		    g_strconcat ("XRAY_LOCATION_ASSET=", xray_geodata_dir (NULL), NULL);
 		const char *argv[] = { xray, "run", "-c", "stdin:", NULL };
-		const char *envp[] = { "PATH=/usr/bin:/bin",
-		                       "XRAY_LOCATION_ASSET=" NM_XRAY_ASSET_DIR,
-		                       NULL };
+		const char *envp[] = { "PATH=/usr/bin:/bin", asset, NULL };
 
 		ok = g_spawn_async_with_pipes_and_fds ("/",
 		                                       argv,

@@ -44,7 +44,8 @@ the eye button.
 - A new connection shows **Import Configuration…** instead of the overview.
 - **Add…** beside *Sites* opens one search box. Type or paste domains, web
   addresses or IP networks, or search the geosite lists and geoip countries in
-  `/usr/share/xray/*.dat`, then tick as many as you need.
+  `/usr/share/xray/*.dat` or, failing that, `/usr/share/v2ray/*.dat`, then tick
+  as many as you need.
 - **Add…** beside *Applications* lists running apps first, then installed ones,
   or takes any app ID.
 

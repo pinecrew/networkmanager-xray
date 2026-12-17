@@ -375,8 +375,9 @@ QStringList appFallback(const QString &q, const QList<PickerGroup> &shown)
 QStringList loadGeodata(const char *file)
 {
     QStringList out;
-    const QByteArray path = QByteArrayLiteral(NM_XRAY_ASSET_DIR "/") + file;
-    GStrv names = xray_geodata_list(path.constData());
+    char *path = g_build_filename(xray_geodata_dir(nullptr), file, nullptr);
+    GStrv names = xray_geodata_list(path);
+    g_free(path);
     for (GStrv p = names; p && *p; p++) {
         out << QString::fromUtf8(*p);
     }

@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 #include "xray-geodata.h"
 
+#include "nm-service-defines.h"
+
 /* geosite.dat and geoip.dat are protobuf messages of the same shape:
  *   message GeoSiteList { repeated GeoSite entry = 1; }
  *   message GeoSite     { string country_code = 1; ... }
@@ -109,4 +111,21 @@ xray_geodata_list (const char *path)
 		return NULL;
 	return xray_geodata_parse ((const guint8 *) g_mapped_file_get_contents (f),
 	                           g_mapped_file_get_length (f));
+}
+
+const char *
+xray_geodata_dir (const char *const *dirs)
+{
+	static const char *const defaults[] = { NM_XRAY_ASSET_DIRS, NULL };
+
+	if (!dirs)
+		dirs = defaults;
+	for (const char *const *d = dirs; *d; d++) {
+		g_autofree char *site = g_build_filename (*d, "geosite.dat", NULL);
+		g_autofree char *ip = g_build_filename (*d, "geoip.dat", NULL);
+
+		if (g_file_test (site, G_FILE_TEST_IS_REGULAR) || g_file_test (ip, G_FILE_TEST_IS_REGULAR))
+			return *d;
+	}
+	return dirs[0];
 }

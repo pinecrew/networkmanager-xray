@@ -24,5 +24,6 @@
 /* vpn.secrets keys */
 #define NM_XRAY_KEY_CONFIG_JSON "config-json" /* Xray client config inline (set by import) */
 
-/* Where nm-xray-service points XRAY_LOCATION_ASSET (geosite.dat, geoip.dat). */
-#define NM_XRAY_ASSET_DIR "/usr/share/xray"
+/* Where geosite.dat and geoip.dat are looked for, in order: Xray's own assets,
+ * then the v2ray-geoip / v2ray-domain-list-community packages. */
+#define NM_XRAY_ASSET_DIRS "/usr/share/xray", "/usr/share/v2ray"
