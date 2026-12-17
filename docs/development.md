@@ -129,7 +129,14 @@ Releasing:
 2. For each package, copy its PKGBUILD into its AUR repository
    (`ssh://aur@aur.archlinux.org/<pkgname>.git`), run
    `makepkg --printsrcinfo > .SRCINFO`, commit both and push. Push the service
-   first: the Plasma package depends on `networkmanager-vpn-plugin-xray=${pkgver}`.
+   first: the Plasma package depends on it.
+
+The two packages share only the `vpn.data` format. The service PKGBUILD
+`provides` `networkmanager-vpn-plugin-xray-data=${_dataver}`, and the Plasma
+PKGBUILD depends on the same number, not on an exact service version, so an AUR
+helper can upgrade the service before rebuilding the plugin. Bump `_dataver` in
+both PKGBUILDs, together with `pkgver`, when a release renames a key or changes
+the meaning of a value; adding a key the older side ignores does not need it.
 
 The project source comes from a git tag, so its checksum is `SKIP` and doesn't
 need updating. Only the plasma-nm tarball has a checksum. When plasma-nm moves to
